@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoalVault</title>
+<meta name="claude:search" content="GoalVault เป็นแดชบอร์ดจดกำไรขาดทุนและตั้งเป้าการเทรด มีการ์ดสรุป อัตราชนะ กราฟความคืบหน้า ฟอร์มบันทึกด่วนและตารางประวัติ โทนมืดม่วง สลับโหมดสว่างได้ (trading journal dashboard)">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style type="text/tailwindcss">
+.card{@apply min-w-0 rounded-2xl border border-[color:var(--line)] bg-[var(--card)] backdrop-blur-xl p-3 sm:p-5 shadow-xl shadow-black/10}
+.btn{@apply rounded-lg border border-[color:var(--line)] bg-[var(--card)] px-3 py-1.5 text-sm hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400}
+.go{@apply border-transparent bg-violet-600 font-bold text-white shadow-lg shadow-violet-500/40}
+.field{@apply mt-1 w-full rounded-lg border border-[color:var(--line)] bg-[var(--card)] px-3 py-2 text-base text-[color:var(--ink)]}
+.mute{@apply text-sm text-[color:var(--mute)]}
+.big{@apply mt-3 text-2xl font-bold}
+select option{color:#0f172a}
+</style>
+</head>
+<body>
+<main class="mx-auto max-w-6xl space-y-3 p-3 pb-24 sm:space-y-4 sm:p-4">
+<header class="card flex flex-wrap items-center gap-3 !py-3">
+  <div class="mr-auto"><h1 class="text-lg font-bold">🎯 GoalVault</h1><p class="mute">สมุดเป้าหมายการเทรด</p></div>
+  <button id="theme" class="btn sm:order-last" aria-label="สลับโหมดมืดและสว่าง"></button>
+  <button id="cur" class="btn"></button>
+  <span class="btn">ทุนปัจจุบัน: <b id="topBal"></b></span>
+  <button id="add" class="btn go">+ บันทึกไม้</button>
+  
+</header>
+
+<section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  <div class="card"><div class="flex justify-between gap-2"><h2>เป้าหมายกำไร</h2><button id="editGoal" class="btn !py-0">แก้</button></div>
+    <p class="big"><span id="p1"></span> <span id="goal" class="mute"></span></p>
+    <div class="mt-3 h-1.5 rounded-full bg-slate-500/30"><div id="bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-700"></div></div>
+    <p id="pct" class="mute mt-2"></p></div>
+  <div class="card"><h2>กำไรสะสม</h2><p id="profit" class="big sm:!text-3xl"></p><p id="growth" class="mute"></p></div>
+  <div class="card"><h2>ทุนปัจจุบัน</h2><p id="bal" class="big sm:!text-3xl"></p><p id="base" class="mute"></p></div>
+  <div class="card flex items-center justify-between gap-2"><div><h2>อัตราชนะ</h2><p id="rate" class="big sm:!text-3xl"></p><p id="wl" class="mute"></p></div>
+    <div id="ring" class="h-10 w-10 sm:h-14 sm:w-14 shrink-0 rounded-full" style="-webkit-mask:radial-gradient(circle,transparent 57%,#000 59%);mask:radial-gradient(circle,transparent 57%,#000 59%)"></div></div>
+</section>
+
+<section class="card"><h2>🚩 ด่านเป้าหมาย</h2><p id="next" class="mute mt-1"></p>
+  <div class="mt-2 h-2 rounded-full bg-slate-500/30"><div id="mbar" class="h-full rounded-full bg-violet-500"></div></div>
+  <div id="miles" class="mt-3 flex flex-wrap gap-2"></div></section>
+
+<section class="grid gap-4 lg:grid-cols-3">
+  <div class="card lg:col-span-2 flex flex-col"><h2>ความคืบหน้าสู่เป้าหมาย</h2>
+    <div id="chart" class="relative my-3 min-h-[14rem] flex-1"></div>
+    <div class="mute flex flex-wrap gap-x-5 gap-y-1"><span>วันนี้ <b id="today"></b></span><span>สัปดาห์นี้ <b id="week"></b></span><span>เฉลี่ยต่อวัน <b id="avg"></b></span><span>ไม้ดีที่สุด <b id="best"></b></span></div>
+  </div>
+  <form id="form" class="card space-y-3"><h2 id="formTitle">+ บันทึกกำไร / ขาดทุน</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="mute">สินทรัพย์<input class="field" name="asset" list="assets" placeholder="XAUUSD" required></label>
+      <label class="mute">ผลลัพธ์ ($)<input class="field" name="pl" placeholder="450 หรือ -150" required></label>
+      <label class="mute">ประเภท<select class="field" name="side"><option>Buy</option><option>Sell</option></select></label>
+      <label class="mute">วันที่<input class="field" type="date" name="date" required></label>
+    </div>
+    <datalist id="assets"><option>XAUUSD<option>BTCUSD<option>EURUSD<option>USTEC100</datalist>
+    <div id="tags" class="flex flex-wrap gap-2"></div>
+    <label class="mute block">หมายเหตุ<textarea class="field" name="note" rows="2" placeholder="SMC Setup, Break of Structure"></textarea></label>
+    <div class="flex flex-wrap items-center justify-between gap-2"><span id="streak" class="btn"></span><span><button type="button" id="cancel" class="btn" hidden>ยกเลิก</button> <button class="btn go">บันทึกข้อมูล</button></span></div>
+  </form>
+</section>
+
+<section class="grid gap-4 lg:grid-cols-3">
+  <div class="card lg:col-span-2"><div class="flex items-center justify-between gap-2"><h2>📅 ปฏิทินกำไร-ขาดทุน</h2><span><button id="prev" class="btn" aria-label="เดือนก่อน">‹</button> <b id="month" class="text-sm"></b> <button id="nextM" class="btn" aria-label="เดือนถัดไป">›</button></span></div>
+    <div id="cal" class="mt-3 grid grid-cols-7 gap-1 text-center text-xs"></div></div>
+  <div class="card"><h2>🧠 สรุปตามแท็ก</h2><div id="tagSum" class="mt-3 space-y-1 text-sm"></div></div>
+</section>
+
+<section class="card">
+  <div class="flex justify-between gap-2"><h2>ประวัติการเทรดล่าสุด</h2><button id="reset" class="btn">Reset ข้อมูล</button></div>
+  <div class="mt-3 flex gap-2"><select id="fa" class="field !mt-0" aria-label="กรองสินทรัพย์"></select><select id="fr" class="field !mt-0" aria-label="กรองผลลัพธ์"><option value="">ทุกผลลัพธ์</option><option value="w">ชนะ</option><option value="l">แพ้</option></select></div>
+  <div class="overflow-x-auto"><table class="mt-3 w-full text-left text-sm">
+    <thead class="bg-slate-500/10"><tr><th class="hidden p-2 md:table-cell">วันที่</th><th class="p-2">คู่เทรด</th><th class="hidden p-2 md:table-cell">ประเภท</th><th class="p-2">ผลลัพธ์</th><th class="p-2">บันทึก</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <div id="empty" class="mute py-6 text-center">ยังไม่มีรายการ <button id="demo" class="btn">ลองใส่ข้อมูลตัวอย่าง</button></div>
+</section>
+<section class="card flex flex-wrap items-center gap-2"><h2 class="mr-auto">💾 สำรองข้อมูล</h2>
+  <button id="exp" class="btn">ดาวน์โหลด (JSON)</button><button id="imp" class="btn">นำเข้าไฟล์</button><input id="file" type="file" accept=".json,application/json" hidden>
+  <p id="msg" class="mute w-full"></p></section>
+<details class="card">
+  <summary class="cursor-pointer font-bold">📖 วิธีใช้</summary>
+  <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm">
+    <li>กด “แก้” ที่การ์ดเป้าหมาย เพื่อใส่ทุนตั้งต้นและเป้ากำไร</li>
+    <li>เทรดจบแต่ละไม้ ให้ใส่สินทรัพย์และผลลัพธ์ (ขาดทุนใส่ - นำหน้า) แล้วกด “บันทึกข้อมูล”</li>
+    <li>จดผิดให้กด ✏️ เพื่อแก้ หรือ 🗑 เพื่อลบ</li>
+    <li>ปุ่ม Reset จะล้างทุกอย่างและกู้คืนไม่ได้</li>
+    <li>ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย</li>
+  </ol>
+  <p class="mt-3 text-sm"><b>เคล็ดลับ:</b> เขียนเหตุผลที่เข้าไม้ในหมายเหตุ แล้วกลับมาอ่านทุกสิ้นสัปดาห์</p>
+</details>
+<p id="warn" class="text-center text-sm" hidden>บันทึกลงเบราว์เซอร์ไม่ได้ ข้อมูลจะหายเมื่อปิดหน้านี้</p>
+</main>
+<nav class="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-[color:var(--line)] bg-[var(--bg)] text-xs sm:hidden" style="padding-bottom:env(safe-area-inset-bottom,0px)">
+  <button class="py-2" onclick="scrollTo({top:0,behavior:'smooth'})">🎯<br>แดชบอร์ด</button>
+  <button class="py-2" onclick="document.getElementById('chart').scrollIntoView({block:'center',behavior:'smooth'})">📈<br>กราฟ</button>
+  <button class="py-2" onclick="document.getElementById('add').click()">➕<br>บันทึกไม้</button>
+  <button class="py-2" onclick="document.getElementById('editGoal').click()">⚙️<br>ตั้งค่า</button>
+</nav>
+
+<dialog id="box" class="w-[min(92vw,24rem)] rounded-2xl border border-[color:var(--line)] bg-[var(--bg)] p-5 text-[color:var(--ink)] backdrop:bg-black/60">
+  <form id="boxForm" class="space-y-3"><p id="ask"></p><div id="goalFields" class="space-y-3">
+    <label class="mute block">ทุนตั้งต้น ($)<input class="field" type="number" step="any" min="0" name="capital"></label>
+    <label class="mute block">เป้าหมายกำไร ($)<input class="field" type="number" step="any" min="1" name="goal"></label>
+    <label class="mute block">อัตราแลกเปลี่ยน (บาทต่อ 1$)<input class="field" type="number" step="any" min="1" name="rate"></label></div>
+    <div class="flex justify-end gap-2"><button type="button" id="close" class="btn">ยกเลิก</button><button class="btn go">ยืนยัน</button></div></form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
