@@ -3,3 +3,5 @@
 body{min-height:100vh;color:var(--ink);font-family:Anuphan,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(35rem 40rem at 0 85%,rgba(139,92,246,.22),transparent 70%),radial-gradient(35rem 30rem at 100% 10%,rgba(139,92,246,.2),transparent 70%),radial-gradient(40rem 30rem at 55% 45%,rgba(217,70,239,.12),transparent 70%),var(--bg);background-attachment:fixed}
 :root:not(.light) body{background:radial-gradient(40rem 35rem at 100% 0,rgba(126,34,206,.22),transparent 70%),radial-gradient(40rem 35rem at 0 100%,rgba(91,33,182,.22),transparent 70%),var(--bg);background-attachment:fixed}
 :root:not(.light) .card{box-shadow:0 0 22px -6px rgba(168,85,247,.55)}
+input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;box-sizing:border-box}
+input[type="date"]::-webkit-date-and-time-value{min-width:0;text-align:left}
