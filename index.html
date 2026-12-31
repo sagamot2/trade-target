@@ -22,14 +22,14 @@
 .card{@apply min-w-0 rounded-2xl border border-[color:var(--line)] bg-[var(--card)] backdrop-blur-xl p-3 sm:p-5 shadow-xl shadow-black/10}
 .btn{@apply rounded-lg border border-[color:var(--line)] bg-[var(--card)] px-3 py-1.5 text-sm hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400}
 .go{@apply border-transparent bg-violet-600 font-bold text-white shadow-lg shadow-violet-500/40}
-.field{@apply mt-1 w-full rounded-lg border border-[color:var(--line)] bg-[var(--card)] px-3 py-2 text-base text-[color:var(--ink)]}
-.mute{@apply text-sm text-[color:var(--mute)]}
+.field{@apply mt-1 block w-full min-w-0 max-w-full rounded-lg border border-[color:var(--line)] bg-[var(--card)] px-3 py-2 text-base text-[color:var(--ink)]}
+.mute{@apply min-w-0 text-sm text-[color:var(--mute)]}
 .big{@apply mt-3 text-2xl font-bold}
 select option{color:#0f172a}
 </style>
 </head>
 <body>
-<main class="mx-auto max-w-6xl space-y-3 p-3 pb-24 sm:space-y-4 sm:p-4">
+<main class="mx-auto max-w-6xl space-y-3 p-3 pb-32 sm:space-y-4 sm:p-4">
 <header class="card flex flex-wrap items-center gap-3 !py-3">
   <div class="mr-auto"><h1 class="text-lg font-bold">🎯 GoalVault</h1><p class="mute">สมุดเป้าหมายการเทรด</p></div>
   <button id="theme" class="btn sm:order-last" aria-label="สลับโหมดมืดและสว่าง"></button>
